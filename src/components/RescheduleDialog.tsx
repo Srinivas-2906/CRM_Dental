@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { CalendarClock, X } from 'lucide-react';
 import type { Appointment } from '../types';
 import { fetchAvailableSlots, updateAppointment } from '../lib/api';
+import { buildSlotOptions, slotOptionKey, type SlotOption } from '../lib/bookingSlots';
 
 function parseSlotLabel(label: string): string | null {
-  // Examples: "10 AM", "10:30 AM", "1 PM"
   const m = label.trim().match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)$/i);
   if (!m) return null;
   let h = Number(m[1]);
@@ -29,9 +29,11 @@ export function RescheduleDialog({ appointment, onClose, onDone, onToast }: Prop
     return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
   }, [appointment.scheduledAt]);
 
+  const doctorId = appointment.assignedDoctorId || undefined;
+
   const [date, setDate] = useState(initialDate);
   const [time, setTime] = useState(initialTime);
-  const [slots, setSlots] = useState<string[]>([]);
+  const [slotOptions, setSlotOptions] = useState<SlotOption[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -45,18 +47,21 @@ export function RescheduleDialog({ appointment, onClose, onDone, onToast }: Prop
     let alive = true;
     setLoadingSlots(true);
     setError('');
-    fetchAvailableSlots(date)
+    fetchAvailableSlots(date, {
+      doctorId,
+      excludeAppointmentId: appointment.id,
+    })
       .then((d) => {
         if (!alive) return;
-        setSlots(d?.slots || []);
+        const options = buildSlotOptions(d?.slots || [], d?.slotOptions, doctorId);
+        setSlotOptions(options);
       })
       .catch(() => {
-        if (!alive) return;
-        setSlots([]);
+        if (alive) setSlotOptions([]);
       })
       .finally(() => { if (alive) setLoadingSlots(false); });
     return () => { alive = false; };
-  }, [date]);
+  }, [date, doctorId, appointment.id]);
 
   async function save() {
     if (saving) return;
@@ -90,7 +95,10 @@ export function RescheduleDialog({ appointment, onClose, onDone, onToast }: Prop
         <div className="modal-body">
           <p className="form-hint" style={{ marginTop: 0 }}>
             <CalendarClock size={12} style={{ verticalAlign: 'middle', marginRight: 6 }} />
-            Pick a new date/time. Available slots are shown if the server is reachable.
+            Pick a new date/time.
+            {appointment.assignedDoctor && (
+              <> Slots are for {appointment.assignedDoctor}.</>
+            )}
           </p>
 
           <div className="form-row">
@@ -106,19 +114,20 @@ export function RescheduleDialog({ appointment, onClose, onDone, onToast }: Prop
 
           {loadingSlots ? (
             <p className="form-hint">Loading available slots…</p>
-          ) : slots.length > 0 ? (
+          ) : slotOptions.length > 0 ? (
             <div className="time-grid" style={{ marginTop: 10 }}>
-              {slots.map((label) => {
-                const t = parseSlotLabel(label);
+              {slotOptions.map((opt) => {
+                const t = opt.time || parseSlotLabel(opt.label);
                 if (!t) return null;
+                const key = slotOptionKey(opt);
                 return (
                   <button
-                    key={label}
+                    key={key}
                     type="button"
                     className={`time-chip${time === t ? ' selected' : ''}`}
                     onClick={() => setTime(t)}
                   >
-                    {label}
+                    {opt.label}
                   </button>
                 );
               })}
@@ -142,4 +151,3 @@ export function RescheduleDialog({ appointment, onClose, onDone, onToast }: Prop
     </div>
   );
 }
-

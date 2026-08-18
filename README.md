@@ -1,50 +1,33 @@
-# CRM Dental — Clinic desk
+# Clinic desk (frontend)
 
-Mobile-friendly front-desk app for dental clinics: patients, today board, bookings, payments, and visit workflow.
-
-Built with **React 19**, **Vite**, and **TypeScript**. Connects to the Kaana WhatsApp/API backend for auth, appointments, and payments.
+Standalone dental clinic CRM. Pairs with **`clinic-api`** — no botiq, Firebase, or Kaana platform required.
 
 ## Local dev
 
 ```bash
-npm install
-cp .env.example .env
+# Terminal 1
+cd ../clinic-api && npm run dev
+
+# Terminal 2
 npm run dev
 ```
 
-Open **http://localhost:5185** (defaults to tenant `dentacare`).
+Open **http://localhost:5185?tenant=dentacare**
 
-The dev server proxies `/api` to `http://localhost:3002`. Start the API (`botiq-whatsapp-server`) separately for full functionality.
+## Phone testing (same Wi‑Fi)
 
-## Environment
-
-| Variable | Purpose |
-|----------|---------|
-| `VITE_TENANT_SLUG` | Default clinic tenant (e.g. `dentacare`) |
-| `VITE_WHATSAPP_API` | API base URL (production: `https://api.kaana.in/api`) |
-
-See `.env.example` for optional Firebase overrides.
-
-## Build & deploy
-
-```bash
-npm run build
+```text
+http://<your-mac-ip>:5185?tenant=dentacare
 ```
 
-Docker (Cloud Run):
+Both `clinic-api` (:3010) and this app (:5185) must be running on your Mac.
 
-```bash
-docker build \
-  --build-arg VITE_WHATSAPP_API=https://api.kaana.in/api \
-  --build-arg VITE_PLATFORM_URL=https://app.kaana.in \
-  -t clinic-crm .
-```
+## Demo login
 
-## Demo tenant (Denta Care)
+| Email | Password |
+|-------|----------|
+| `ajitdentacare@gmail.com` | `Dentacare@123` |
 
-| Field | Value |
-|-------|-------|
-| Email | `ajitdentacare@gmail.com` |
-| Password | `Dentacare@123` |
+## Deploy
 
-Production desk: **https://kaana-clinic-wtba53dhka-el.a.run.app/?tenant=dentacare**
+See repo root `cloudbuild.clinic.yaml` — deploys **clinic-api** + **clinic-crm** as separate Cloud Run services.

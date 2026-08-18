@@ -40,6 +40,7 @@ export interface Appointment {
   durationMin?: number;
   status: AppointmentStatus;
   assignedDoctor?: string;
+  assignedDoctorId?: string | null;
   notes?: string;
   source?: string;
   paymentAmount?: number | null;
@@ -47,14 +48,60 @@ export interface Appointment {
   createdAt?: string;
 }
 
+export interface Doctor {
+  id: string;
+  tenantId: string;
+  name: string;
+  displayName: string;
+  specialty?: string;
+  phone?: string;
+  email?: string;
+  qualification?: string;
+  registrationNumber?: string;
+  avatarUrl?: string;
+  userId?: string | null;
+  appointmentColor?: string;
+  defaultSlotDuration?: number;
+  isActive?: boolean;
+  sortOrder?: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface DoctorSession {
+  id: string;
+  tenantId: string;
+  doctorId: string;
+  dayOfWeek: number;
+  startTime: string;
+  endTime: string;
+  slotDurationMinutes?: number;
+  locationId?: string | null;
+}
+
+export interface DoctorTimeOff {
+  id: string;
+  tenantId: string;
+  doctorId: string;
+  startDatetime: string;
+  endDatetime: string;
+  reason?: string;
+  createdBy?: string | null;
+}
+
 export interface TodayStats {
   date: string;
   total: number;
   unconfirmed: number;
+  unconfirmedToday?: number;
   confirmed: number;
   arrived: number;
   totalPatients: number;
   appointments: Appointment[];
+  /** Website / phone requests for a future day — need confirmation */
+  pendingRequests?: Appointment[];
+  /** All active bookings on later days (confirmed walk-ins, website requests, etc.) */
+  upcomingLater?: Appointment[];
 }
 
 export interface Payment {
@@ -75,12 +122,24 @@ export interface PaymentSummary {
   dueCount: number;
 }
 
-export type TabId = 'overview' | 'today' | 'patients' | 'book' | 'payments' | 'reports';
+export type TabId = 'overview' | 'today' | 'patients' | 'book' | 'payments' | 'reports' | 'doctors' | 'team';
+
+export interface AccessRequest {
+  id: string;
+  tenantId: string;
+  email: string;
+  name: string;
+  status: 'pending' | 'approved' | 'rejected';
+  requestedAt: string;
+  reviewedBy?: string | null;
+  reviewedAt?: string | null;
+  reviewNote?: string;
+}
 
 export const STATUS_LABELS: Record<AppointmentStatus, string> = {
   requested: 'Not confirmed',
   confirmed: 'Confirmed',
-  arrived:   'In clinic',
+  arrived:   'Arrived',
   visited:   'Completed',
   cancelled: 'Cancelled',
   no_show:   'Did not come',

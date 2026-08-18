@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, LayoutDashboard, CalendarDays, Users, CalendarPlus, LogOut, Banknote, BarChart3 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LayoutDashboard, CalendarDays, Users, CalendarPlus, LogOut, Banknote, BarChart3, UserCog, Stethoscope } from 'lucide-react';
 import { logout } from '../lib/auth';
 import type { TabId } from '../types';
 
@@ -11,6 +11,11 @@ const NAV_ITEMS: { id: TabId; label: string; Icon: React.ElementType }[] = [
   { id: 'reports',   label: 'Reports',  Icon: BarChart3 },
 ];
 
+const OWNER_ITEMS: { id: TabId; label: string; Icon: React.ElementType }[] = [
+  { id: 'doctors', label: 'Doctors', Icon: Stethoscope },
+  { id: 'team',    label: 'Team',    Icon: UserCog },
+];
+
 interface Props {
   active: TabId;
   collapsed: boolean;
@@ -19,9 +24,11 @@ interface Props {
   brandName: string;
   brandSub: string;
   userInitials: string;
+  showOwnerNav?: boolean;
 }
 
-export function Sidebar({ active, collapsed, onChange, onToggle, brandName, brandSub, userInitials }: Props) {
+export function Sidebar({ active, collapsed, onChange, onToggle, brandName, brandSub, userInitials, showOwnerNav }: Props) {
+  const navItems = showOwnerNav ? [...NAV_ITEMS, ...OWNER_ITEMS] : NAV_ITEMS;
   return (
     <aside className={`clinic-sidebar${collapsed ? ' collapsed' : ''}`}>
 
@@ -43,7 +50,7 @@ export function Sidebar({ active, collapsed, onChange, onToggle, brandName, bran
       {/* Nav */}
       <nav className="sidebar-nav">
         {!collapsed && <span className="sidebar-nav-section">Menu</span>}
-        {NAV_ITEMS.map(({ id, label, Icon }) => (
+        {navItems.map(({ id, label, Icon }) => (
           <button
             key={id}
             type="button"
